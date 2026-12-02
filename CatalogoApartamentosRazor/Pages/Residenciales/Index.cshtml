@@ -1,0 +1,74 @@
+@page
+@model CatalogoApartamentosRazor.Pages.Residenciales.IndexModel
+@{
+    ViewData["Title"] = "Residenciales";
+}
+
+<div class="container page">
+    <p class="eyebrow">Proyectos del catálogo</p>
+    <h1>Residenciales</h1>
+    <p class="description">Conoce cada residencial, su ubicación y cuántos apartamentos tiene disponibles.</p>
+
+    <form class="search" method="get" role="search">
+        <label for="buscar">Buscar por nombre, ciudad o amenidad</label>
+        <div class="search-input">
+            <icono nombre="buscar" tamano="18" />
+            @* asp-for escribe name="Buscar" y el valor actual de Model.Buscar. *@
+            <input asp-for="Buscar" id="buscar" type="search" placeholder="Ej.: santiago, piscina…" autocomplete="off" />
+            <button class="button primary" type="submit">Buscar</button>
+        </div>
+    </form>
+
+    @if (Model.MensajeError is not null)
+    {
+        <partial name="_AvisoError" model="Model.MensajeError" />
+    }
+    else
+    {
+        <p class="result-count" role="status">
+            @if (string.IsNullOrWhiteSpace(Model.Buscar))
+            {
+                @Formato.Plural(Model.Total, "residencial", "residenciales")
+            }
+            else
+            {
+                <text>@Model.Resultados.Count de @Model.Total para «@Model.Buscar»</text>
+                <a class="text-button" asp-page="/Residenciales/Index">Quitar búsqueda</a>
+            }
+        </p>
+
+        @if (Model.Resultados.Count == 0)
+        {
+            <div class="empty-state">
+                <span class="empty-icon"><icono nombre="buscar" tamano="26" /></span>
+                <p>Ningún residencial coincide con «@Model.Buscar». Prueba con otra palabra.</p>
+            </div>
+        }
+
+        <div class="cards cards-wide">
+            @foreach (var resumen in Model.Resultados)
+            {
+                var residencial = resumen.Residencial;
+                <article class="card card-residential">
+                    <div class="card-media sky-@(residencial.Id % 4)">
+                        <img src="~/imagenes/hero.svg" alt="" loading="lazy" width="480" height="320" />
+                    </div>
+                    <div class="card-body">
+                        <p class="card-subtitle"><icono nombre="ubicacion" tamano="16" /> @residencial.Ubicacion</p>
+                        <h2 class="card-title">@residencial.Nombre</h2>
+                        <p class="card-text">@residencial.Descripcion</p>
+                        <dl class="mini-stats">
+                            <div><dt>Apartamentos</dt><dd>@resumen.Apartamentos</dd></div>
+                            <div><dt>Disponibles</dt><dd>@resumen.Disponibles</dd></div>
+                            <div><dt>Desde</dt><dd>@(resumen.PrecioDesde is decimal precio ? Formato.MonedaCorta(precio) : "—")</dd></div>
+                        </dl>
+                        @* asp-route-* agrega valores a la URL: /Apartamentos?ResidencialId=2 *@
+                        <a class="text-link" asp-page="/Apartamentos/Index" asp-route-ResidencialId="@residencial.Id">
+                            Ver apartamentos<span class="sr-only"> de @residencial.Nombre</span> <icono nombre="flecha" tamano="16" />
+                        </a>
+                    </div>
+                </article>
+            }
+        </div>
+    }
+</div>

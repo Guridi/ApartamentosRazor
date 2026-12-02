@@ -1,0 +1,107 @@
+@page
+@model CatalogoApartamentosRazor.Pages.Apartamentos.IndexModel
+@{
+    ViewData["Title"] = "Apartamentos";
+}
+
+<div class="container page">
+    <div class="page-heading">
+        <div>
+            <p class="eyebrow">Catálogo completo</p>
+            <h1>Apartamentos</h1>
+            <p class="description">Filtra por residencial, habitaciones y precio. Abre un apartamento para editarlo o eliminarlo.</p>
+        </div>
+        <a class="button primary" asp-page="Crear"><icono nombre="mas" tamano="18" /> Nuevo apartamento</a>
+    </div>
+
+    @if (Model.MensajeError is not null)
+    {
+        <partial name="_AvisoError" model="Model.MensajeError" />
+    }
+    else
+    {
+        @*
+            Formulario GET: cada name coincide con una propiedad [BindProperty(SupportsGet = true)].
+            data-envio-automatico hace que site.js lo envíe al cambiar un filtro.
+        *@
+        <form class="filter-bar" method="get" data-envio-automatico aria-label="Filtros de apartamentos">
+            <div class="field">
+                <label for="filtro-residencial">Residencial</label>
+                <select id="filtro-residencial" name="ResidencialId">
+                    <option value="">Todos</option>
+                    @foreach (var residencial in Model.Residenciales)
+                    {
+                        <option value="@residencial.Id" selected="@(residencial.Id == Model.ResidencialId)">@residencial.Nombre</option>
+                    }
+                </select>
+            </div>
+            <div class="field">
+                <label for="filtro-habitaciones">Habitaciones</label>
+                <select id="filtro-habitaciones" name="Habitaciones">
+                    <option value="">Cualquiera</option>
+                    @for (int cantidad = 1; cantidad <= 4; cantidad++)
+                    {
+                        <option value="@cantidad" selected="@(cantidad == Model.Habitaciones)">@cantidad o más</option>
+                    }
+                </select>
+            </div>
+            <div class="field">
+                <label for="filtro-precio">Precio máximo</label>
+                <select id="filtro-precio" name="PrecioMaximo">
+                    <option value="">Sin límite</option>
+                    @foreach (var tope in IndexModel.TopesDePrecio)
+                    {
+                        <option value="@Formato.Invariante(tope)" selected="@(tope == Model.PrecioMaximo)">Hasta @Formato.MonedaCorta(tope)</option>
+                    }
+                </select>
+            </div>
+            <div class="field">
+                <label for="filtro-orden">Ordenar por</label>
+                <select id="filtro-orden" name="Orden">
+                    @foreach (var (valor, texto) in IndexModel.Ordenes)
+                    {
+                        <option value="@valor" selected="@(valor == Model.Orden)">@texto</option>
+                    }
+                </select>
+            </div>
+            <label class="switch">
+                <input type="checkbox" name="SoloDisponibles" value="true" checked="@Model.SoloDisponibles" />
+                <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+                Solo disponibles
+            </label>
+            @* Sin JavaScript se usa este botón. Con JavaScript los filtros se aplican solos y se oculta. *@
+            <div class="filter-actions">
+                <button class="button secondary" type="submit"><icono nombre="filtro" tamano="18" /> Aplicar</button>
+            </div>
+        </form>
+
+        <div class="results-toolbar">
+            <p class="result-count" role="status">
+                Mostrando @Model.Resultados.Count de @Formato.Plural(Model.Total, "apartamento", "apartamentos")
+            </p>
+            @if (Model.HayFiltros)
+            {
+                <a class="text-button" asp-page="Index"><icono nombre="cerrar" tamano="16" /> Limpiar filtros</a>
+            }
+        </div>
+
+        <h2 class="sr-only">Resultados</h2>
+        @if (Model.Resultados.Count == 0)
+        {
+            <div class="empty-state">
+                <span class="empty-icon"><icono nombre="filtro" tamano="26" /></span>
+                <p>Ningún apartamento cumple con los filtros elegidos.</p>
+                <a class="button secondary" asp-page="Index">Ver todos los apartamentos</a>
+            </div>
+        }
+        else
+        {
+            <div class="cards">
+                @foreach (var tarjeta in Model.Resultados)
+                {
+                    <partial name="_TarjetaApartamento" model="tarjeta" />
+                }
+            </div>
+        }
+    }
+</div>

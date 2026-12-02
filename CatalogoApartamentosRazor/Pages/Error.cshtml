@@ -1,0 +1,16 @@
+@page
+@model ErrorModel
+@{
+    ViewData["Title"] = "Error";
+}
+
+<div class="container page not-found">
+    <p class="not-found-code" aria-hidden="true">500</p>
+    <h1>Algo salió mal</h1>
+    <p class="description">Ocurrió un error al procesar la solicitud. Vuelve a intentarlo en unos minutos.</p>
+    @if (!string.IsNullOrEmpty(Model.RequestId))
+    {
+        <p class="calc-note">Código de la solicitud: <code>@Model.RequestId</code></p>
+    }
+    <a class="button primary" asp-page="/Index">Ir al inicio</a>
+</div>

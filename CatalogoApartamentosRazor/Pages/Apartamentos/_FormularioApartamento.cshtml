@@ -1,0 +1,80 @@
+@model FormularioApartamentoModel
+@*
+    Formulario compartido por Crear y Editar.
+    asp-for="Apartamento.Numero" escribe id, name, value y type a partir de la propiedad del PageModel.
+    Al enviarlo, [BindProperty] reconstruye el objeto Apartamento en el .cshtml.cs.
+    novalidate deja la validación al servidor: los mensajes salen de los atributos del modelo.
+*@
+<div class="form-layout">
+    <form method="post" class="form-card" data-vista-previa novalidate>
+        <div asp-validation-summary="ModelOnly" class="notice notice-error" role="alert"></div>
+
+        <div class="form-grid">
+            <div class="field">
+                <label asp-for="Apartamento.Numero"></label>
+                <input asp-for="Apartamento.Numero" placeholder="Ej.: B-204" required maxlength="20" autocomplete="off" />
+                <span asp-validation-for="Apartamento.Numero" class="field-error"></span>
+            </div>
+
+            <div class="field">
+                <label asp-for="Apartamento.ResidencialId"></label>
+                <select asp-for="Apartamento.ResidencialId" asp-items="Model.OpcionesResidencial">
+                    <option value="0">Elige un residencial</option>
+                </select>
+                <span asp-validation-for="Apartamento.ResidencialId" class="field-error"></span>
+            </div>
+
+            <div class="field">
+                <label asp-for="Apartamento.Habitaciones"></label>
+                <input asp-for="Apartamento.Habitaciones" min="1" max="20" />
+                <span asp-validation-for="Apartamento.Habitaciones" class="field-error"></span>
+            </div>
+
+            <div class="field">
+                <label asp-for="Apartamento.Banos"></label>
+                <input asp-for="Apartamento.Banos" min="1" max="20" />
+                <span asp-validation-for="Apartamento.Banos" class="field-error"></span>
+            </div>
+
+            <div class="field field-wide">
+                <label asp-for="Apartamento.Precio"></label>
+                <input asp-for="Apartamento.Precio" type="number" min="1" step="any" inputmode="numeric" />
+                <span class="field-hint" data-precio-texto aria-live="polite"></span>
+                <span asp-validation-for="Apartamento.Precio" class="field-error"></span>
+            </div>
+
+            <label class="switch field-wide">
+                <input asp-for="Apartamento.Disponible" />
+                <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+                @Html.DisplayNameFor(modelo => modelo.Apartamento.Disponible)
+            </label>
+        </div>
+
+        <div class="actions">
+            <button type="submit" class="button primary"><icono nombre="check" tamano="18" /> @Model.TextoBoton</button>
+            <a class="button secondary" href="@Model.UrlCancelar">Cancelar</a>
+        </div>
+    </form>
+
+    @* Vista previa: formulario.js la actualiza mientras se escribe. *@
+    <aside class="preview" aria-label="Vista previa">
+        <p class="eyebrow">Vista previa</p>
+        <article class="card">
+            <div class="card-media">
+                <partial name="_Fachada" model="Model.Apartamento" />
+                <span class="status" data-vista-estado>—</span>
+            </div>
+            <div class="card-body">
+                <p class="card-subtitle" data-vista-residencial>Residencial</p>
+                <h2 class="card-title" data-vista-numero>@Model.Apartamento.Numero</h2>
+                <ul class="features">
+                    <li><icono nombre="cama" tamano="18" /> <span data-vista-habitaciones></span></li>
+                    <li><icono nombre="bano" tamano="18" /> <span data-vista-banos></span></li>
+                </ul>
+                <div class="card-footer">
+                    <p class="price" data-vista-precio></p>
+                </div>
+            </div>
+        </article>
+    </aside>
+</div>

@@ -1,0 +1,108 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Inicio";
+}
+
+<div class="home">
+    <section class="container">
+        <div class="hero">
+            <div class="hero-copy">
+                <p class="eyebrow">Catálogo inmobiliario · República Dominicana</p>
+                <h1>Encuentra tu próximo apartamento.</h1>
+                <p class="hero-lead">@Model.Eslogan Compara precios, habitaciones y disponibilidad antes de visitar.</p>
+
+                @* El formulario usa GET: los campos viajan en la URL y los recibe Apartamentos/Index.cshtml.cs. *@
+                <form class="quick-search" method="get" asp-page="/Apartamentos/Index" role="search" aria-label="Búsqueda rápida de apartamentos">
+                    <div class="field">
+                        <label for="busqueda-residencial">Residencial</label>
+                        <select id="busqueda-residencial" name="ResidencialId">
+                            <option value="">Todos</option>
+                            @foreach (var residencial in Model.Residenciales)
+                            {
+                                <option value="@residencial.Id">@residencial.Nombre</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="busqueda-habitaciones">Habitaciones</label>
+                        <select id="busqueda-habitaciones" name="Habitaciones">
+                            <option value="">Cualquiera</option>
+                            @for (int cantidad = 1; cantidad <= 4; cantidad++)
+                            {
+                                <option value="@cantidad">@cantidad+</option>
+                            }
+                        </select>
+                    </div>
+                    <button class="button primary" type="submit"><icono nombre="buscar" tamano="18" /> Buscar</button>
+                </form>
+
+                <a class="hero-link" asp-page="/Residenciales/Index">O conoce primero los residenciales <icono nombre="flecha" tamano="16" /></a>
+            </div>
+            <div class="hero-image">
+                <img src="~/imagenes/hero.svg" alt="Ilustración de tres edificios residenciales" width="480" height="320" />
+            </div>
+        </div>
+    </section>
+
+    <section class="container summary" aria-labelledby="resumen-titulo">
+        <h2 id="resumen-titulo" class="sr-only">El catálogo en cifras</h2>
+        @if (Model.MensajeError is not null)
+        {
+            <partial name="_AvisoError" model="Model.MensajeError" />
+        }
+        else
+        {
+            <dl class="stats">
+                <div class="stat"><dt><icono nombre="edificio" tamano="18" /> Residenciales</dt><dd>@Model.Residenciales.Count</dd></div>
+                <div class="stat"><dt><icono nombre="casa" tamano="18" /> Apartamentos</dt><dd>@Model.TotalApartamentos</dd></div>
+                <div class="stat"><dt><icono nombre="check" tamano="18" /> Disponibles</dt><dd>@Model.Disponibles</dd></div>
+                <div class="stat">
+                    <dt><icono nombre="moneda" tamano="18" /> Precio desde</dt>
+                    <dd>@(Model.PrecioDesde is decimal precio ? Formato.MonedaCorta(precio) : "—")</dd>
+                </div>
+            </dl>
+        }
+    </section>
+
+    @if (Model.MensajeError is null)
+    {
+        <section class="container section" aria-labelledby="destacados-titulo">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">Disponibles ahora</p>
+                    <h2 id="destacados-titulo">Apartamentos destacados</h2>
+                </div>
+                <a class="text-link" asp-page="/Apartamentos/Index">Ver todos <icono nombre="flecha" tamano="16" /></a>
+            </div>
+
+            @if (Model.Destacados.Count == 0)
+            {
+                <div class="empty-state">
+                    <span class="empty-icon"><icono nombre="casa" tamano="26" /></span>
+                    <p>Por ahora no hay apartamentos disponibles.</p>
+                </div>
+            }
+            else
+            {
+                <div class="cards">
+                    @foreach (var tarjeta in Model.Destacados)
+                    {
+                        <partial name="_TarjetaApartamento" model="tarjeta" />
+                    }
+                </div>
+            }
+        </section>
+    }
+
+    <section class="container section">
+        <div class="cta">
+            <div>
+                <p class="eyebrow">Planifica tu compra</p>
+                <h2>¿Cuánto pagarías al mes?</h2>
+                <p class="description">Elige un apartamento del catálogo y ajusta el inicial, la tasa y el plazo. La cuota se recalcula mientras escribes.</p>
+            </div>
+            <a class="button primary" asp-page="/Calculadora"><icono nombre="calculadora" tamano="18" /> Abrir la calculadora</a>
+        </div>
+    </section>
+</div>

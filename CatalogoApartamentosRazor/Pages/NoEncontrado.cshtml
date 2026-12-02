@@ -1,0 +1,15 @@
+@page
+@model NoEncontradoModel
+@{
+    ViewData["Title"] = "Página no encontrada";
+}
+
+<div class="container page not-found">
+    <p class="not-found-code" aria-hidden="true">404</p>
+    <h1>No encontramos esta página</h1>
+    <p class="description">Es posible que el apartamento se haya eliminado o que la dirección esté mal escrita.</p>
+    <div class="actions">
+        <a class="button primary" asp-page="/Apartamentos/Index">Ver apartamentos</a>
+        <a class="button secondary" asp-page="/Index">Ir al inicio</a>
+    </div>
+</div>

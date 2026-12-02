@@ -1,0 +1,38 @@
+@inject IOptions<SitioOptions> Sitio
+@inject IOptions<CatalogoApiOptions> Api
+@{
+    var sitio = Sitio.Value;
+}
+<footer class="site-footer">
+    <div class="container footer-inner">
+        <div class="footer-brand">
+            <a class="brand" asp-page="/Index">
+                <img src="~/imagenes/logo.svg" alt="" width="34" height="34" />
+                <span>@sitio.Nombre</span>
+            </a>
+            <p>@sitio.Eslogan</p>
+        </div>
+
+        <nav class="footer-nav" aria-labelledby="pie-explorar">
+            <h2 id="pie-explorar">Explorar</h2>
+            <a asp-page="/Residenciales/Index">Residenciales</a>
+            <a asp-page="/Apartamentos/Index">Apartamentos</a>
+            <a asp-page="/Apartamentos/Crear">Registrar apartamento</a>
+            <a asp-page="/Calculadora">Calculadora de cuotas</a>
+        </nav>
+
+        <div class="footer-contact">
+            <h2>Contacto</h2>
+            <a href="tel:@sitio.TelefonoParaEnlace"><icono nombre="telefono" tamano="16" /> @sitio.Telefono</a>
+            <a href="mailto:@sitio.Correo"><icono nombre="correo" tamano="16" /> @sitio.Correo</a>
+        </div>
+    </div>
+
+    <div class="container footer-bottom">
+        <span>@sitio.Asignatura · República Dominicana · @DateTime.Now.Year</span>
+        <span class="footer-api">
+            <span class="api-dot" aria-hidden="true"></span>
+            Datos de la Web API en <code>@Api.Value.BaseUrl</code> · ASP.NET Core @Environment.Version.ToString(2)
+        </span>
+    </div>
+</footer>

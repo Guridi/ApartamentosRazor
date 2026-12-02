@@ -1,0 +1,22 @@
+services:
+  api:
+    build: ./CatalogoApartamentosAPI
+    environment:
+      # Equivale al perfil "Demostracion": catálogo en memoria y Swagger activo.
+      ASPNETCORE_ENVIRONMENT: Development
+      Catalogo__UsarDatosDemo: "true"
+    ports:
+      - "5143:5143"
+    restart: unless-stopped
+
+  razor:
+    build: ./CatalogoApartamentosRazor
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      # Reemplaza CatalogoApi:BaseUrl de appsettings.json: dentro de Docker la API se llama "api".
+      CatalogoApi__BaseUrl: http://api:5143/
+    ports:
+      - "5180:5180"
+    depends_on:
+      - api
+    restart: unless-stopped

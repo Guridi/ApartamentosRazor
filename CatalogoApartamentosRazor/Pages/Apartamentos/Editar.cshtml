@@ -1,0 +1,37 @@
+@page "{id:int}"
+@model EditarModel
+@{
+    ViewData["Title"] = Model.Titulo;
+}
+
+<div class="container page">
+    <nav class="breadcrumb" aria-label="Ruta de navegación">
+        <ol>
+            <li><a asp-page="/Index">Inicio</a></li>
+            <li><a asp-page="Index">Apartamentos</a></li>
+            <li><a asp-page="Detalle" asp-route-id="@Model.Apartamento.Id">Detalle</a></li>
+            <li aria-current="page">Editar</li>
+        </ol>
+    </nav>
+
+    <div class="page-heading form-heading">
+        <div>
+            <p class="eyebrow">Apartamento #@Model.Apartamento.Id</p>
+            <h1>@Model.Titulo</h1>
+            <p class="description">Cambia los datos y guarda. La vista previa muestra cómo quedará la tarjeta.</p>
+        </div>
+    </div>
+
+    @if (Model.MensajeError is not null)
+    {
+        <partial name="_AvisoError" model="Model.MensajeError" />
+    }
+    else
+    {
+        <partial name="_FormularioApartamento" model="Model" />
+    }
+</div>
+
+@section Scripts {
+    <script src="~/js/formulario.js" asp-append-version="true"></script>
+}

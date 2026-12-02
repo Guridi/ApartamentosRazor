@@ -1,0 +1,9 @@
+@model string
+@* Aviso que aparece cuando la API no responde o rechaza una solicitud. *@
+<div class="notice notice-error" role="alert">
+    <icono nombre="alerta" />
+    <div>
+        <p><strong>No se pudo consultar el catálogo.</strong> @Model</p>
+        <a class="button secondary" href="@(Context.Request.Path + Context.Request.QueryString)"><icono nombre="refrescar" tamano="16" /> Reintentar</a>
+    </div>
+</div>

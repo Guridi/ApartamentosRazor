@@ -1,0 +1,138 @@
+@page
+@model CalculadoraModel
+@{
+    ViewData["Title"] = "Calculadora de cuotas";
+    var valores = Model.Valores;
+}
+
+<div class="container page">
+    <p class="eyebrow">Planifica tu compra</p>
+    <h1>Calculadora de cuotas</h1>
+    <p class="description">Elige un apartamento o escribe un precio. La cuota mensual se recalcula mientras cambias los valores.</p>
+
+    @if (Model.MensajeError is not null)
+    {
+        <div class="notice">
+            <icono nombre="alerta" />
+            <p>No se pudo cargar el catálogo, pero puedes escribir el precio a mano. @Model.MensajeError</p>
+        </div>
+    }
+
+    @*
+        Los data-* guardan los valores iniciales que vienen de appsettings.json.
+        calculadora.js los lee para la función restablecerCalculadora().
+    *@
+    <div class="calc" id="calculadora"
+         data-apartamento="@Model.ApartamentoId"
+         data-precio="@Formato.Invariante(Model.PrecioInicial)"
+         data-inicial="@valores.PorcentajeInicial"
+         data-tasa="@Formato.Invariante(valores.TasaInteresAnual)"
+         data-plazo="@valores.PlazoAnios">
+
+        <form class="calc-form form-card" onsubmit="return false" aria-label="Datos del préstamo">
+            <div class="field">
+                <label for="calc-apartamento">Apartamento del catálogo</label>
+                <select id="calc-apartamento" disabled="@(Model.Apartamentos.Count == 0)">
+                    <option value="">Otro precio (escribirlo)</option>
+                    @foreach (var tarjeta in Model.Apartamentos)
+                    {
+                        var apartamento = tarjeta.Apartamento;
+                        <option value="@apartamento.Id" data-precio="@Formato.Invariante(apartamento.Precio)"
+                                selected="@(apartamento.Id == Model.ApartamentoId)">
+                            @apartamento.Numero · @tarjeta.NombreResidencial · @Formato.Moneda(apartamento.Precio)
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="calc-precio">Precio del apartamento (RD$)</label>
+                <input id="calc-precio" type="number" min="0" step="any" inputmode="numeric"
+                       value="@Formato.Invariante(Model.PrecioInicial)" />
+            </div>
+
+            <div class="field range-field">
+                <div class="range-label">
+                    <label for="calc-inicial">Inicial</label>
+                    <output for="calc-inicial" id="salida-inicial">@valores.PorcentajeInicial %</output>
+                </div>
+                <input id="calc-inicial" type="range" min="0" max="90" step="5" value="@valores.PorcentajeInicial" />
+            </div>
+
+            <div class="field">
+                <label for="calc-tasa">Tasa de interés anual (%)</label>
+                <input id="calc-tasa" type="number" min="0" max="40" step="0.1" value="@Formato.Invariante(valores.TasaInteresAnual)" />
+            </div>
+
+            <div class="field range-field">
+                <div class="range-label">
+                    <label for="calc-plazo">Plazo</label>
+                    <output for="calc-plazo" id="salida-plazo">@valores.PlazoAnios años</output>
+                </div>
+                <input id="calc-plazo" type="range" min="5" max="30" step="1" value="@valores.PlazoAnios" />
+            </div>
+
+            <div class="actions">
+                @* Llamada directa a una función de calculadora.js. *@
+                <button type="button" class="button secondary" onclick="restablecerCalculadora()">
+                    <icono nombre="refrescar" tamano="18" /> Restablecer valores
+                </button>
+                @if (Model.ApartamentoId is int id)
+                {
+                    <a class="button secondary" asp-page="/Apartamentos/Detalle" asp-route-id="@id">Volver al apartamento</a>
+                }
+            </div>
+        </form>
+
+        <section class="calc-result" aria-labelledby="resultado-titulo" aria-live="polite">
+            <h2 id="resultado-titulo" class="price-label">Cuota mensual estimada</h2>
+            <p class="calc-cuota" id="resultado-cuota">—</p>
+            <p class="price-note" id="resultado-resumen"></p>
+
+            <div class="calc-bar" aria-hidden="true">
+                <span class="calc-bar-capital" id="barra-capital"></span>
+                <span class="calc-bar-interes" id="barra-interes"></span>
+            </div>
+            <ul class="calc-legend">
+                <li><span class="dot dot-capital"></span> Capital</li>
+                <li><span class="dot dot-interes"></span> Intereses</li>
+            </ul>
+
+            <dl class="calc-list">
+                <div><dt>Monto inicial</dt><dd id="resultado-inicial">—</dd></div>
+                <div><dt>Monto a financiar</dt><dd id="resultado-financiado">—</dd></div>
+                <div><dt>Total de intereses</dt><dd id="resultado-intereses">—</dd></div>
+                <div><dt>Total pagado al banco</dt><dd id="resultado-total">—</dd></div>
+            </dl>
+            <p class="calc-note">Cálculo de referencia con cuota fija. No incluye seguros ni gastos de cierre.</p>
+        </section>
+    </div>
+
+    <section class="section" aria-labelledby="tabla-titulo">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">Año por año</p>
+                <h2 id="tabla-titulo">Tabla de amortización</h2>
+            </div>
+        </div>
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th scope="col">Año</th>
+                        <th scope="col">Pagado a capital</th>
+                        <th scope="col">Pagado en intereses</th>
+                        <th scope="col">Saldo pendiente</th>
+                    </tr>
+                </thead>
+                <tbody id="tabla-amortizacion">
+                    <tr><td colspan="4">Activa JavaScript para ver la tabla.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+    <script src="~/js/calculadora.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,26 @@
+@model ApartamentoTarjeta
+@{
+    var apartamento = Model.Apartamento;
+}
+<article class="card card-apartment">
+    <div class="card-media">
+        <partial name="_Fachada" model="apartamento" />
+        <span class="status @(apartamento.Disponible ? "available" : null)">
+            @(apartamento.Disponible ? "Disponible" : "No disponible")
+        </span>
+    </div>
+    <div class="card-body">
+        <p class="card-subtitle"><icono nombre="edificio" tamano="16" /> @Model.NombreResidencial</p>
+        <h3 class="card-title">@apartamento.Numero</h3>
+        <ul class="features">
+            <li><icono nombre="cama" tamano="18" /> @Formato.Plural(apartamento.Habitaciones, "habitación", "habitaciones")</li>
+            <li><icono nombre="bano" tamano="18" /> @Formato.Plural(apartamento.Banos, "baño", "baños")</li>
+        </ul>
+        <div class="card-footer">
+            <p class="price">@Formato.Moneda(apartamento.Precio)</p>
+            <a class="card-link" asp-page="/Apartamentos/Detalle" asp-route-id="@apartamento.Id">
+                Ver detalle<span class="sr-only"> de @apartamento.Numero</span> <icono nombre="flecha" tamano="16" />
+            </a>
+        </div>
+    </div>
+</article>

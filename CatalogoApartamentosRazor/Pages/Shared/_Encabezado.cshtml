@@ -1,0 +1,39 @@
+@inject IOptions<SitioOptions> Sitio
+@{
+    // Ruta de la página que se está mostrando, por ejemplo "/Apartamentos/Detalle".
+    string paginaActual = ViewContext.RouteData.Values["page"] as string ?? string.Empty;
+
+    // Devuelve "page" para marcar el enlace de la sección activa con aria-current.
+    // Si devuelve null, Razor no escribe el atributo.
+    string? Activa(string seccion) =>
+        paginaActual == seccion || paginaActual.StartsWith(seccion + "/") ? "page" : null;
+
+    // "Catálogo de Apartamentos" → "Catálogo" y " de Apartamentos" (se oculta en pantallas pequeñas).
+    string[] nombre = Sitio.Value.Nombre.Split(' ', 2);
+}
+<header class="site-header">
+    <div class="container header-inner">
+        <a class="brand" asp-page="/Index">
+            <img src="~/imagenes/logo.svg" alt="" width="34" height="34" />
+            <span>@nombre[0]<span class="brand-secondary">@(nombre.Length > 1 ? " " + nombre[1] : "")</span></span>
+        </a>
+
+        <nav id="menu-principal" class="main-nav" aria-label="Navegación principal">
+            <a asp-page="/Index" aria-current="@Activa("/Index")">Inicio</a>
+            <a asp-page="/Residenciales/Index" aria-current="@Activa("/Residenciales")">Residenciales</a>
+            <a asp-page="/Apartamentos/Index" aria-current="@Activa("/Apartamentos")">Apartamentos</a>
+            <a asp-page="/Calculadora" aria-current="@Activa("/Calculadora")">Calculadora</a>
+        </nav>
+
+        <div class="header-actions">
+            <button type="button" class="icon-button" id="boton-tema" aria-label="Usar tema oscuro" title="Cambiar tema">
+                <icono nombre="luna" class="icono-luna" />
+                <icono nombre="sol" class="icono-sol" />
+            </button>
+            <button type="button" class="icon-button menu-toggle" id="boton-menu"
+                    aria-expanded="false" aria-controls="menu-principal" aria-label="Menú">
+                <icono nombre="menu" />
+            </button>
+        </div>
+    </div>
+</header>

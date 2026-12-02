@@ -1,0 +1,36 @@
+@page
+@model CrearModel
+@{
+    ViewData["Title"] = Model.Titulo;
+}
+
+<div class="container page">
+    <nav class="breadcrumb" aria-label="Ruta de navegación">
+        <ol>
+            <li><a asp-page="/Index">Inicio</a></li>
+            <li><a asp-page="Index">Apartamentos</a></li>
+            <li aria-current="page">Nuevo</li>
+        </ol>
+    </nav>
+
+    <div class="page-heading form-heading">
+        <div>
+            <p class="eyebrow">Registro</p>
+            <h1>@Model.Titulo</h1>
+            <p class="description">Completa los datos. Al guardar, el apartamento queda registrado en el catálogo.</p>
+        </div>
+    </div>
+
+    @if (Model.MensajeError is not null)
+    {
+        <partial name="_AvisoError" model="Model.MensajeError" />
+    }
+    else
+    {
+        <partial name="_FormularioApartamento" model="Model" />
+    }
+</div>
+
+@section Scripts {
+    <script src="~/js/formulario.js" asp-append-version="true"></script>
+}

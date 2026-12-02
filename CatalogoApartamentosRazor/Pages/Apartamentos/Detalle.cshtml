@@ -1,0 +1,105 @@
+@page "{id:int}"
+@model DetalleModel
+@{
+    var apartamento = Model.Apartamento;
+    ViewData["Title"] = Model.MensajeError is null ? $"Apartamento {apartamento.Numero}" : "Apartamento";
+}
+
+<div class="container page">
+    <nav class="breadcrumb" aria-label="Ruta de navegación">
+        <ol>
+            <li><a asp-page="/Index">Inicio</a></li>
+            <li><a asp-page="Index">Apartamentos</a></li>
+            <li aria-current="page">@(Model.MensajeError is null ? apartamento.Numero : "Detalle")</li>
+        </ol>
+    </nav>
+
+    @if (Model.MensajeError is not null)
+    {
+        <partial name="_AvisoError" model="Model.MensajeError" />
+    }
+    else
+    {
+        <header class="detail-header">
+            <p class="eyebrow">@(apartamento.Disponible ? "Disponible" : "No disponible") · Apartamento</p>
+            <h1>@apartamento.Numero</h1>
+            @if (Model.Residencial is not null)
+            {
+                <p class="detail-location"><icono nombre="ubicacion" tamano="18" /> @Model.Residencial.Nombre · @Model.Residencial.Ubicacion</p>
+            }
+        </header>
+
+        <div class="detail-grid">
+            <div class="detail-main">
+                <div class="detail-media">
+                    <partial name="_Fachada" model="apartamento" />
+                </div>
+
+                <section aria-labelledby="caracteristicas">
+                    <h2 id="caracteristicas">Características</h2>
+                    <dl class="detail-features">
+                        <div><dt><icono nombre="cama" tamano="18" /> Habitaciones</dt><dd>@apartamento.Habitaciones</dd></div>
+                        <div><dt><icono nombre="bano" tamano="18" /> Baños</dt><dd>@apartamento.Banos</dd></div>
+                        <div><dt><icono nombre="check" tamano="18" /> Estado</dt><dd>@(apartamento.Disponible ? "Disponible" : "Vendido o reservado")</dd></div>
+                        <div><dt><icono nombre="edificio" tamano="18" /> Código</dt><dd>#@apartamento.Id</dd></div>
+                    </dl>
+                </section>
+
+                @if (Model.Residencial is not null)
+                {
+                    <section class="detail-about" aria-labelledby="sobre-residencial">
+                        <h2 id="sobre-residencial">Sobre @Model.Residencial.Nombre</h2>
+                        <p>@Model.Residencial.Descripcion</p>
+                        <a class="text-link" asp-page="Index" asp-route-ResidencialId="@Model.Residencial.Id">
+                            Ver todos sus apartamentos <icono nombre="flecha" tamano="16" />
+                        </a>
+                    </section>
+                }
+            </div>
+
+            <aside class="detail-aside" aria-label="Precio y acciones">
+                <div class="price-card">
+                    <span class="status @(apartamento.Disponible ? "available" : null)">@(apartamento.Disponible ? "Disponible" : "No disponible")</span>
+                    <p class="price-label">Precio de venta</p>
+                    <p class="price large">@Formato.Moneda(apartamento.Precio)</p>
+                    <p class="price-note">@Formato.Plural(apartamento.Habitaciones, "habitación", "habitaciones") · @Formato.Plural(apartamento.Banos, "baño", "baños")</p>
+
+                    <a class="button primary block" asp-page="/Calculadora" asp-route-ApartamentoId="@apartamento.Id">
+                        <icono nombre="calculadora" tamano="18" /> Calcular cuota mensual
+                    </a>
+                    <a class="button secondary block" asp-page="Editar" asp-route-id="@apartamento.Id">
+                        <icono nombre="lapiz" tamano="18" /> Editar
+                    </a>
+
+                    @*
+                        asp-page-handler="Eliminar" envía el formulario a OnPostEliminarAsync.
+                        Antes de enviarlo, onsubmit llama a la función confirmarEliminacion de site.js.
+                    *@
+                    <form method="post" asp-page-handler="Eliminar" asp-route-id="@apartamento.Id"
+                          data-numero="@apartamento.Numero" onsubmit="return confirmarEliminacion(this)">
+                        <input type="hidden" name="numero" value="@apartamento.Numero" />
+                        <button type="submit" class="button danger block"><icono nombre="basura" tamano="18" /> Eliminar</button>
+                    </form>
+                </div>
+            </aside>
+        </div>
+
+        @if (Model.Vecinos.Count > 0)
+        {
+            <section class="section" aria-labelledby="vecinos-titulo">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">En el mismo residencial</p>
+                        <h2 id="vecinos-titulo">También te puede interesar</h2>
+                    </div>
+                </div>
+                <div class="cards">
+                    @foreach (var tarjeta in Model.Vecinos)
+                    {
+                        <partial name="_TarjetaApartamento" model="tarjeta" />
+                    }
+                </div>
+            </section>
+        }
+    }
+</div>
